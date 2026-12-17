@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="English Reader" />
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23161b22'/%3E%3Ctext x='64' y='84' font-size='64' text-anchor='middle' fill='%2358a6ff' font-family='sans-serif' font-weight='bold'%3EAa%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23161b22'/%3E%3Ctext x='64' y='84' font-size='64' text-anchor='middle' fill='%2358a6ff' font-family='sans-serif' font-weight='bold'%3EAa%3C/text%3E%3C/svg%3E" />
+  <title>English Reader — 音読・リスニング・語彙学習</title>
+  <style>
+    :root {
+      --bg-base: #0d1117;
+      --bg-surface: #161b22;
+      --bg-elevated: #1f2630;
+      --bg-hover: #28313e;
+      --border: #30363d;
+      --border-light: #3d4652;
+      --text-primary: #f0f6fc;
+      --text-secondary: #9da7b3;
+      --text-muted: #6e7681;
+      --accent: #58a6ff;
+      --accent-strong: #1f6feb;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --success: #3fb950;
+      --success-soft: rgba(63, 185, 80, 0.15);
+      --danger: #f85149;
+      --danger-soft: rgba(248, 81, 73, 0.15);
+      --warning: #d29922;
+      --warning-soft: rgba(210, 153, 34, 0.15);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: calc(32px + var(--safe-bottom));
+    }
+
+    /* Header & Top Tabs */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: var(--safe-top);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 10px 14px 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .header-stat {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      padding: 9px 4px;
+      min-height: 46px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      touch-action: manipulation;
+    }
+
+    .tab-btn .tab-icon {
+      font-size: 1rem;
+      line-height: 1.1;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    @media (min-width: 640px) {
+      .tab-btn {
+        flex-direction: row;
+        gap: 6px;
+        font-size: 0.88rem;
+        padding: 10px 12px;
+      }
+    }
+
+    /* Main Container */
+    .app-main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px 14px 24px;
+      padding-left: calc(14px + var(--safe-left));
+      padding-right: calc(14px + var(--safe-right));
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"], input[type="search"], textarea {
+      width: 100%;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 0.96rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.6;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      min-height: 44px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      touch-action: manipulation;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #388bfd;
+    }
+
+    .btn-success {
+      background: rgba(46, 160, 67, 0.22);
+      border-color: var(--success);
+      color: #7ee787;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(248, 81, 73, 0.5);
+      color: #ff7b72;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 0.84rem;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Reader: Article selector & custom input */
+    .selector-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .selector-row select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .custom-input-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .custom-input-wrap.open {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Speech Controls */
+    .speech-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .playback-controls {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .speed-label {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      min-width: 44px;
+    }
+
+    .speed-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      flex: 1;
+    }
+
+    .speed-btn {
+      min-height: 40px;
+      padding: 6px 8px;
+      font-size: 0.86rem;
+    }
+
+    .speed-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .voice-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .voice-row select {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    /* Article Display */
+    .article-meta {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .article-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .article-summary {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      background: var(--bg-base);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 0;
+    }
+
+    .article-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 10px 0 0;
+    }
+
+    .sentence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sentence-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      transition: background 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+
+    .sentence-item.active-sentence {
+      background: rgba(31, 111, 235, 0.16);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(88, 166, 255, 0.35);
+    }
+
+    .sentence-play-btn {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      min-height: 40px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      touch-action: manipulation;
+    }
+
+    .sentence-item.active-sentence .sentence-play-btn {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .sentence-text {
+      flex: 1;
+      font-size: 1.08rem;
+      line-height: 1.85;
+      color: var(--text-primary);
+      word-wrap: break-word;
+    }
+
+    .word-token {
+      display: inline;
+      padding: 2px 1px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .word-token:hover {
+      background: var(--accent-soft);
+      color: #a5d6ff;
+    }
+
+    .word-token.selected-word {
+      background: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    /* Connected Speech (音のつながり) Visual Guides */
+    .phonetics-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .toggle-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .phonetics-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .link-mark {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 0.95em;
+      line-height: 1;
+      margin: 0 -1px;
+      vertical-align: -0.15em;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .link-cv {
+      color: #58a6ff;
+    }
+
+    .link-cc {
+      color: #d2a8ff;
+    }
+
+    .elided-char {
+      color: var(--text-muted);
+      opacity: 0.5;
+      text-decoration: underline dotted rgba(157, 167, 179, 0.55);
+      text-underline-offset: 3px;
+    }
+
+    .sentence-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sentence-loop-btn {
+      width: 40px;
+      height: 30px;
+      min-height: 30px;
+      padding: 0;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .sentence-loop-btn.looping {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sentence-list.hide-phonetics .link-mark {
+      display: none;
+    }
+
+    .sentence-list.hide-phonetics .elided-char {
+      color: inherit;
+      opacity: 1;
+      text-decoration: none;
+    }
+
+    /* Dictionary Bottom Sheet / Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeBackdrop 0.18s ease-out;
+    }
+
+    @keyframes fadeBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .dict-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 85vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-bottom: none;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 18px calc(22px + var(--safe-bottom));
+      box-shadow: var(--shadow);
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @media (min-width: 680px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+      .dict-sheet {
+        border-bottom: 1px solid var(--border-light);
+        border-radius: 18px;
+        padding-bottom: 22px;
+      }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--border-light);
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+
+    .dict-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .dict-word-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dict-word {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .dict-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .phonetic {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      color: var(--accent);
+    }
+
+    .pos-badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      min-height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      flex-shrink: 0;
+      font-size: 1.1rem;
+    }
+
+    .dict-loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 24px 8px;
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid var(--border-light);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .dict-section {
+      margin-bottom: 14px;
+      padding: 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .dict-section-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .dict-ja {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #7ee787;
+    }
+
+    .dict-en {
+      font-size: 0.96rem;
+      color: var(--text-primary);
+    }
+
+    .syn-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .syn-tag {
+      font-size: 0.84rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #a5d6ff;
+      border: 1px solid rgba(88, 166, 255, 0.3);
+    }
+
+    .example-en {
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .example-ja {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .dict-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+
+
+    /* Data Management Tab */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .data-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .data-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .status-log {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    .status-log.show {
+      display: block;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #21262d;
+      color: var(--text-primary);
+      border: 1px solid var(--border-light);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <h1 class="brand-title">
+          <span class="brand-badge">Aa</span>
+          English Reader
+        </h1>
+        <span class="header-stat" id="headerArticleStat">0文 / 0語</span>
+      </div>
+      <nav class="tab-nav" role="tablist" aria-label="メイン機能タブ">
+        <button class="tab-btn active" data-tab="reader" role="tab" aria-selected="true">
+          <span class="tab-icon">🔊</span>
+          <span>① 音読リーダー</span>
+        </button>
+        <button class="tab-btn" data-tab="data" role="tab" aria-selected="false">
+          <span class="tab-icon">💾</span>
+          <span>② データ管理</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ① 音読リーダー -->
+    <section id="tab-reader" class="tab-panel active" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">記事を選択 / 自由入力</h2>
+          <button type="button" class="btn btn-sm" id="toggleCustomBtn">＋ 自由入力を開く</button>
+        </div>
+
+        <div class="selector-row">
+          <select id="articleSelect" aria-label="記事を選択"></select>
+          <button type="button" class="btn btn-danger btn-sm hidden" id="deleteArticleBtn" title="このマイ記事を削除">削除</button>
+        </div>
+
+        <div id="customInputWrap" class="custom-input-wrap">
+          <div class="form-group">
+            <label class="label" for="customTitleInput">タイトル（任意）</label>
+            <input type="text" id="customTitleInput" placeholder="例: My English Practice" />
+          </div>
+          <div class="form-group">
+            <label class="label" for="customSummaryInput">日本語要約（任意）</label>
+            <input type="text" id="customSummaryInput" placeholder="例: ニュース記事の音読用テキスト" />
+          </div>
+          <div class="form-group">
+            <label class="label" for="customBodyInput">英文本文（貼り付け可）</label>
+            <textarea id="customBodyInput" placeholder="Paste any English text here. Abbreviations like Mr., U.S., and e.g. are handled safely."></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="setCustomBtn">セット</button>
+            <button type="button" class="btn btn-success" id="saveAndSetCustomBtn">マイ記事に保存してセット</button>
+            <button type="button" class="btn" id="clearCustomBtn">クリア</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">音声読み上げコントロール</h2>
+          <span id="speechStatusBadge" class="pos-badge">待機中</span>
+        </div>
+        <div class="speech-panel">
+          <div class="playback-controls">
+            <button type="button" class="btn btn-primary" id="playAllBtn">▶ 再生</button>
+            <button type="button" class="btn" id="pauseBtn" disabled>⏸ 一時停止</button>
+            <button type="button" class="btn" id="stopBtn" disabled>⏹ 停止</button>
+          </div>
+
+          <div class="speed-group">
+            <span class="speed-label">速度</span>
+            <div class="speed-buttons" id="speedButtons">
+              <button type="button" class="btn speed-btn" data-rate="0.8">0.8x</button>
+              <button type="button" class="btn speed-btn active" data-rate="1.0">1.0x</button>
+              <button type="button" class="btn speed-btn" data-rate="1.2">1.2x</button>
+              <button type="button" class="btn speed-btn" data-rate="1.5">1.5x</button>
+            </div>
+          </div>
+
+          <div class="voice-row">
+            <span class="speed-label">音声</span>
+            <select id="voiceSelect" aria-label="英語音声・アクセント選択">
+              <option value="">英語音声を読み込み中...</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="article-meta">
+          <h2 class="article-title" id="articleTitleDisplay"></h2>
+          <p class="article-summary" id="articleSummaryDisplay"></p>
+          <p class="article-hint">💡 単語タップで意味・発音を確認できます。左の ▶ で1文再生、🔁 でその1文をリピート音読できます。</p>
+          <div class="phonetics-toolbar">
+            <button type="button" class="toggle-pill active" id="togglePhoneticsBtn" aria-pressed="true">🔗 音のつながり表示: ON</button>
+            <div class="phonetics-legend" id="phoneticsLegend">
+              <span class="legend-item"><span class="link-mark link-cv">‿</span> 子音＋母音（つなげる）</span>
+              <span class="legend-item"><span class="link-mark link-cc">‿</span> 同子音（まとめる）</span>
+              <span class="legend-item"><span class="elided-char">t/d</span> 語末の脱落（弱く・飲み込む）</span>
+            </div>
+          </div>
+        </div>
+        <div id="sentenceList" class="sentence-list"></div>
+      </div>
+    </section>
+
+    <!-- ② データ管理 -->
+    <section id="tab-data" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">保存データのバックアップ・移行</h2>
+        </div>
+
+        <div class="stat-grid">
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statCustomCount">0</div>
+            <div class="stat-label">マイ記事</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statPresetCount">12</div>
+            <div class="stat-label">プリセット記事</div>
+          </div>
+        </div>
+
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0;">
+          PCとiPhone間で自由入力から保存したマイ記事を移行・バックアップできます。読み込み時は既存データを消さずに新しいデータのみを追加（マージ）します。
+        </p>
+
+        <div class="data-actions">
+          <button type="button" class="btn btn-primary" id="exportJsonBtn">⬇ データを書き出す（JSON）</button>
+          <button type="button" class="btn btn-success" id="importJsonBtn">⬆ データを読み込む（JSON）</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+
+        <div id="dataStatusLog" class="status-log"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 辞書ポップアップ（ボトムシート / モーダル） -->
+  <div id="dictModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dictWordTitle">
+    <div class="dict-sheet" id="dictSheet">
+      <div class="sheet-handle"></div>
+      <div class="dict-header">
+        <div>
+          <div class="dict-word-row">
+            <h2 class="dict-word" id="dictWordTitle"></h2>
+            <button type="button" class="btn btn-sm" id="dictSpeakBtn" title="単語の発音を聞く">🔊 発音</button>
+          </div>
+          <div class="dict-meta">
+            <span class="phonetic" id="dictPhonetic"></span>
+            <span class="pos-badge hidden" id="dictPos"></span>
+          </div>
+        </div>
+        <button type="button" class="btn close-btn" id="dictCloseBtn" aria-label="閉じる">✕</button>
+      </div>
+
+      <div id="dictLoading" class="dict-loading hidden">
+        <div class="spinner"></div>
+        <span>辞書を検索中...</span>
+      </div>
+
+      <div id="dictContent" class="hidden">
+        <div class="dict-section">
+          <div class="dict-section-label">日本語訳</div>
+          <div class="dict-ja" id="dictJaMeaning">—</div>
+        </div>
+
+        <div class="dict-section">
+          <div class="dict-section-label">英英定義 (English Definition)</div>
+          <div class="dict-en" id="dictEnDefinition">—</div>
+        </div>
+
+        <div class="dict-section hidden" id="dictSynSection">
+          <div class="dict-section-label">類義語 (Synonyms)</div>
+          <div class="syn-tags" id="dictSynonyms"></div>
+        </div>
+
+        <div class="dict-section hidden" id="dictExSection">
+          <div class="dict-section-label">英語例文 ＆ 日本語訳</div>
+          <div class="example-en" id="dictExampleEn"></div>
+          <div class="example-ja" id="dictExampleJa"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+       * 1. 定数・初期プリセット記事（自作英作文【読みやすい自然版】4本）
+       * ========================================================= */
+      const STORAGE_KEYS = {
+        SHOW_PHONETICS: "er_show_phonetics_v1",
+        CUSTOM_ARTICLES: "er_custom_articles_v1",
+        VOICE_URI: "er_voice_uri_v1",
+        SPEECH_RATE: "er_speech_rate_v1"
+      };
+
+      const PRESET_ARTICLES = [
+        {
+          id: "preset-1",
+          isPreset: true,
+          title: "1. Cultural Adaptation in Christmas Traditions (Natural)",
+          summary: "世界中の多様なクリスマスツリー文化（ポーランド、ジョージア、ロンドン）と、日本のクリスマスチキン文化に見られる独自の適応についてのスピーチ。",
+          body: "Christmas trees around the world show how one global holiday can reflect very different local traditions. In Poland, families decorate their trees with detailed handmade spider webs and ornaments that stand for good luck and prosperity. In Georgia, local craftspeople make traditional Chichilaki trees by shaving dried hazelnut branches into curly white strips, which are later burned to let go of the past year's worries. Meanwhile, in London, creative designers turn trees into colorful modern art displays in public spaces. Just as these countries reshape the Christmas tree to fit their own culture, Japan has developed its own unique custom of eating fried chicken on Christmas Eve. Instead of simply copying Western habits, local communities actively reinterpret global events to match their own values and daily lives. Embracing these local traditions allows us to enjoy both our shared celebrations and our cultural diversity."
+        },
+        {
+          id: "preset-2",
+          isPreset: true,
+          title: "2. Rethinking Japan's Mandatory Retirement Age (Natural)",
+          summary: "少子高齢化と労働力不足、年金制度の持続性の観点から、日本の一律的な定年制を見直し成果主義へ移行すべきかを論じたディベート原稿。",
+          body: "As Japan faces rapid population aging and a serious labor shortage, keeping a strict mandatory retirement age has become increasingly impractical. Forcing experienced and capable employees to leave their jobs based only on their age deprives companies of valuable knowledge and makes staffing shortages worse. Furthermore, extending working lives strengthens the public pension system by increasing the number of active workers while reducing the financial burden on younger generations. Critics often argue that ending mandatory retirement limits promotion opportunities for younger employees and increases company labor costs. However, businesses can solve these problems by shifting from seniority-based pay to performance-based evaluation systems. Ultimately, letting individuals choose when to retire based on their health and motivation promotes both economic growth and fairness across generations."
+        },
+        {
+          id: "preset-3",
+          isPreset: true,
+          title: "3. Universal Basic Income vs. Targeted Tax Credits (Natural)",
+          summary: "ユニバーサル・ベーシックインカム（UBI）と給付付き税額控除・負の所得税のメリットと財政的トレードオフを比較した政策考察エッセイ。",
+          body: "Recent policy debates over Japan's social safety net increasingly compare Universal Basic Income with targeted options like refundable tax credits and negative income tax systems. Supporters of Universal Basic Income highlight its simplicity and respect for human dignity: giving every citizen an unconditional, regular payment removes complicated government screening and eliminates the social shame often linked to welfare. However, funding a truly universal program requires massive public spending, which could force steep tax increases or major cuts to existing public services. On the other hand, a negative income tax or refundable tax credit focuses financial support on low-income households while keeping work incentives through gradual benefit reductions. Comparing these two approaches reveals a key policy trade-off between simple universal support and targeted financial efficiency."
+        },
+        {
+          id: "preset-4",
+          isPreset: true,
+          title: "4. Successful Aging and Agency in the Film \"Thelma\" (Natural)",
+          summary: "映画『Thelma』を題材に、高齢期の自律性や相互支援、従来のサクセスフル・エイジング理論への問い直しを論じた分析エッセイ。",
+          body: "The 2024 film Thelma challenges common stereotypes about aging by telling the story of an older woman who regains her independence after falling victim to a phone scam. Rather than quietly accepting overprotective treatment from her family, Thelma sets out on a determined journey across Los Angeles with a longtime friend, showing how emotional strength and human connection support well-being in later life. Traditional theories of successful aging often define aging well strictly as having no physical disabilities or memory decline. However, Thelma's story suggests that true independence does not require doing everything alone; instead, it grows through mutual support, flexible thinking, and respect for an older person's dignity."
+        }
+      ];
+
+      const WORD_IMPORTED_ARTICLES = [
+    {
+        "id":  "word-1",
+        "isPreset":  true,
+        "category":  "自作エッセイ・レポート（Word一括取り込み・自然版）",
+        "title":  "01. The Best Ingredients for University Students (Natural)",
+        "summary":  "一人暮らしの大学生にとって、栄養価が高く安価で日持ちし、アレンジも豊富な『卵』が最も優れた食材であることを論じたエッセイ。",
+        "body":  "University students who live alone often do not have much time, especially in the morning. When considering food that is easy and quick to prepare, I believe eggs are the best ingredient. Eggs are rich in nutrients such as protein, healthy fats, and minerals, and you can make a satisfying breakfast using eggs alone. Even a simple egg dish can significantly improve your morning meal. Second, you rarely have to worry about eggs going bad quickly or running out of them. Eggs keep relatively well, can be eaten safely when properly cooked, and are widely available at a low price. Using two eggs for a single meal costs only about 60 yen. In addition, when you have more time to cook, eggs allow you to prepare a wide variety of dishes because they pair well with almost any other ingredient. In conclusion, eggs deserve a regular place on the dining table of university students living alone, as they can easily improve the quality of student life."
+    },
+    {
+        "id":  "word-2",
+        "isPreset":  true,
+        "category":  "自作エッセイ・レポート（Word一括取り込み・自然版）",
+        "title":  "02. Advantages of Club Activities (Natural)",
+        "summary":  "部活動・サークル活動への参加が、多様な人との交流経験・目標達成による自信・限られた時間の管理能力を育むメリットを述べたエッセイ。",
+        "body":  "Students should consider joining a club activity. Although the percentage of students participating in clubs has been declining in recent years, club activities still offer many valuable benefits. First, students gain experience interacting with a diverse group of peers. This experience is highly beneficial later in life; in fact, many companies and universities ask about club activities during interviews and value them highly. Second, club activities provide a strong sense of achievement. Setting a goal and working hard to reach it helps students build confidence that carries over into other areas of life. Third, participating in a club teaches students how to manage their limited time effectively. Compared with students who do not join clubs, club members learn to balance their studies and extracurricular commitments under tight schedules. Therefore, students should be encouraged to take part in club activities, as they provide essential experiences that support personal growth."
+    },
+    {
+        "id":  "word-3",
+        "isPreset":  true,
+        "category":  "自作エッセイ・レポート（Word一括取り込み・自然版）",
+        "title":  "03. Remote Work and Office Work (Natural)",
+        "summary":  "リモートワークとオフィスワークそれぞれのメリット・デメリットを、ワークライフバランス・コスト・コミュニケーションの観点から比較したエッセイ。",
+        "body":  "Remote work and office work each have their own advantages and disadvantages. Remote workers can work anytime and anywhere, allowing them to manage their schedules more freely than office workers as long as they complete their tasks on time. As a result, remote work makes it easier to maintain a healthy work-life balance. In contrast, office workers must commute to the workplace every day, which can make improving their work-life balance more challenging. In terms of cost, although remote workers save both time and money on commuting, they often have to cover the expenses of maintaining their home workspace. Furthermore, remote workers frequently struggle to communicate smoothly with their colleagues, whereas office work allows for seamless, face-to-face communication. In conclusion, the rise of flexible work styles has clearly broadened our options, making it important to choose the style that best suits your needs."
+    },
+    {
+        "id":  "word-4",
+        "isPreset":  true,
+        "category":  "自作エッセイ・レポート（Word一括取り込み・自然版）",
+        "title":  "04. Land Degradation: Causes and Solutions (Natural)",
+        "summary":  "世界中で進む土壌劣化の原因と食料安全保障・人口移動への影響を整理し、輪作・植林・耐干ばつ品種などの解決策を論じたエッセイ。",
+        "body":  "Today, soil quality is declining across large areas of the world. This phenomenon, known as land degradation, has become a serious global issue. Unlike desertification, land degradation occurs worldwide, including in Japan. It is caused by multiple factors, such as the overuse of chemical fertilizers, intensive farming, deforestation, and climate change. Many regions are already facing food insecurity and a loss of biodiversity. Moreover, this issue is not merely an environmental problem; it is also closely tied to demographic challenges. Research shows that many people will be forced to migrate to other areas because the foundation of their livelihoods is being disrupted, leaving them unable to access water or grow food in their homelands.\n\nTo address this problem, we must promote sustainable farm management. One effective approach is crop rotation, which involves growing different crops in sequence to protect plants from harmful pests and keep the soil fertile. However, because land degradation is already well underway, conservation alone is not enough; we must also restore degraded land. One promising solution is tree planting, since trees help soil retain water—as demonstrated by the Great Green Wall initiative in Africa. In addition, advances in agricultural technology have enabled the cultivation of drought-resistant crop varieties across the continent. By combining these approaches, we should make the most of our knowledge and technology to combat land degradation."
+    },
+    {
+        "id":  "word-5",
+        "isPreset":  true,
+        "category":  "自作エッセイ・レポート（Word一括取り込み・自然版）",
+        "title":  "05. Meaningful Class for All Students (Natural)",
+        "summary":  "中学校の暗記中心の授業を見直し、社会性や金融リテラシー・IT・ビジネスコミュニケーションなど社会適応力を育む教育の必要性を訴えたエッセイ。",
+        "body":  "Imagine that you are a teacher and your students are not paying attention in class. They might be thinking, \"Why do we have to study this? It\u0027s meaningless!\" When you were a student, you probably questioned the purpose of studying as well. The more you doubt its value, the less motivated you become. Unlike elementary school, junior high school requires students to study specialized subjects that often feel disconnected from their daily lives. At the same time, it does not provide enough practical preparation for entering the workforce, even though some students will eventually start working soon after their schooling. Therefore, junior high schools should focus on cultivating students\u0027 ability to adapt to society.\n\nCurrently, many junior high school classes are not useful for every student. To earn high scores on exams, students are expected to memorize large amounts of information, including details that are rarely used in real life. As a result, they spend too much time on rote memorization. For example, students planning to pursue science may find history largely irrelevant to their future fields, while those aiming to enter the workforce directly may see many academic subjects as unnecessary. In short, junior high schools place too much emphasis on memorization and require subjects that do not serve all students equally.\n\nInstead of focusing heavily on memorization, schools should teach essential social skills. Through homework and school schedules, students can learn to meet deadlines and manage their time effectively. Strong social skills are vital for getting along with others and earning trust in society. For this reason, junior high school should serve as a place to build these foundational interpersonal skills.\n\nStudents need not only social skills but also practical life skills. After graduation, financial literacy—including knowledge of taxes, contracts, and investing—will be crucial in daily life. Junior high schools should also introduce skills that are highly valued in modern society, such as digital literacy, data analysis, and business communication. At present, schools only cover basic academic prerequisites, forcing students to develop practical skills on their own at vocational schools or after starting their careers. Because almost every student will need these abilities in the future, junior high schools should incorporate them into the curriculum.\n\nIn conclusion, junior high schools currently devote too much time to low-priority content and classes that benefit only a portion of students. They should move away from overly narrow academic instruction and focus more on developing practical social adaptability, which is genuinely meaningful for all students."
+    },
+    {
+        "id":  "word-6",
+        "isPreset":  true,
+        "category":  "自作エッセイ・レポート（Word一括取り込み・自然版）",
+        "title":  "06. How the World Celebrates Sports (Natural)",
+        "summary":  "スペインの街頭祝勝会、ニュージーランドの伝統舞踊ハカ、アメリカのシャンパン・ゲータレードシャワーなど、世界のスポーツ祝勝文化を語り合う会話劇。",
+        "body":  "Ethan: Hey guys! Did you see Shohei Ohtani\u0027s team win last night? The post-game celebration was wild! They were spraying champagne everywhere in the locker room. It got me thinking about how differently people celebrate victory around the world.\n\nCarlos: Oh, definitely, Ethan! In Spain, victory isn\u0027t just kept inside the stadium or the locker room. When our national team wins a major tournament like the FIFA World Cup, the entire city explodes into a massive street festival. Thousands of people gather at iconic spots like Plaza de Cibeles in Madrid, chanting, waving flags, and singing until sunrise. The players and even the team manager join in, singing victory songs and dancing. It\u0027s pure collective passion.\n\nJack: That\u0027s wonderful, Carlos. Sports have a unique ability to bring people together. In New Zealand, our approach to sports is deeply connected to indigenous culture. Our most famous performance actually happens before the match even begins. I\u0027m sure you\u0027ve seen the All Blacks perform the Haka.\n\nEthan: Oh, absolutely! The Haka is always thrilling to watch. It\u0027s traditionally a Māori war dance, isn\u0027t it?\n\nJack: That\u0027s actually a common global misunderstanding! The Haka is far more than a war dance. It\u0027s a traditional Māori ceremonial posture dance. While it was historically used to prepare warriors for battle, it\u0027s also performed to welcome guests, celebrate achievements, or mourn at funerals. The facial expressions are crucial, conveying an emotional intensity that words can\u0027t capture. Above all, it\u0027s a ceremonial challenge that shows deep respect for the opponent.\n\nCarlos: I love that sense of respect. European soccer fans can be incredibly intense during matches—we have nonstop chanting, drums, and colorful smoke flares for ninety minutes. Our post-match rituals, though, are mostly spontaneous. After winning the World Cup, the players ride an open-top bus through the city streets, and fans flood the roads just to share a brief moment with the trophy.\n\nEthan: Speaking of trophies, that reminds me of American sports culture! In the U.S., especially in Major League Baseball, the champagne shower in the locker room is a classic celebration.\n\nJack: That\u0027s fascinating! I\u0027ve always seen those wild scenes on TV when American teams win championships. How did the champagne shower become so popular in baseball?\n\nEthan: It actually started back in the 1960s in motor racing, and American sports teams quickly adopted it. It takes months of grueling work to win, so the moment the final game ends, players go all out. It\u0027s loud, messy, and a lot of fun. We also have traditions like dumping Gatorade—a popular American sports drink—over the head coach after a big win.\n\nCarlos: Haha, the Gatorade shower! That always looks freezing, but it\u0027s such a fun gesture of appreciation for the coach. In soccer, players usually slide across the grass on their knees or lift the manager into the air when their excitement peaks.\n\nJack: That\u0027s a brilliant way to celebrate. Everyone feels part of the same team, building mutual respect.\n\nCarlos: That respect is truly vital. During the World Cup, even after rival teams play, fans from different countries often trade jerseys or sing together in the fan zones. Sports have this remarkable power to unite complete strangers, even when they don\u0027t speak the same language or share the same background.\n\nEthan: That\u0027s so true. Whether it\u0027s performing a cultural dance like the Haka, throwing a street parade in Spain, or popping champagne bottles in an American locker room, the energy is universal. It\u0027s all about celebrating hard work and sharing the joy of victory.\n\nJack: You\u0027re completely right. Now I really want to experience all of these celebrations someday. It would be amazing to see how each culture expresses the excitement of winning in its own unique way.\n\nCarlos: That sounds like a great plan! I\u0027ll bring the Spanish flags and street party energy, Ethan can supply the champagne, and Jack can teach us the proper moves for the Haka."
+    },
+    {
+        "id":  "word-7",
+        "isPreset":  true,
+        "category":  "自作エッセイ・レポート（Word一括取り込み・自然版）",
+        "title":  "07. How to Stop Worrying and Start Living (Natural)",
+        "summary":  "デール・カーネギー『道は開ける』を読み、『今日一日の区切り』や最悪の事態の受容、疲れる前の休息など不安を減らす実践的な知恵をまとめた読書エッセイ。",
+        "body":  "How to Stop Worrying and Start Living by Dale Carnegie, first published in 1948, is a classic self-help book that explores, as the title suggests, how to overcome anxiety and live more fully. The book presents thirty practical lessons divided into ten sections, drawn from the real-life experiences of historical figures, business leaders, and ordinary people who overcame serious hardships.\n\nThe first major takeaway for me was the concept of living in \"day-tight compartments.\" Carnegie illustrates this idea with a vivid metaphor: \"If we do not take them one at a time and let them pass through the day slowly and evenly, as do the grains of sand passing through the narrow neck of the hourglass, then we are bound to break our own physical or mental structure.\" I really appreciate this comparison between life and an hourglass. It reminds us that trying to handle too many tasks at once overwhelms us. Instead of worrying about the future, we should focus on the single task right in front of us, because humans are not designed to juggle everything simultaneously. To protect our mental health, we need to pace our lives evenly.\n\nAnother quote that stood out to me was: \"We put off living in the present. We are all dreaming of some magical rose garden over the horizon, instead of enjoying the roses that are blooming outside our windows today.\" This passage highlights how precious today truly is. I often imagine my future self and compare it to where I am now, which leaves me feeling dissatisfied. However, that habit harms my mental well-being. Life is lived in the present, day by day and hour by hour, flowing steadily like sand through an hourglass.\n\nCarnegie also offers several concrete strategies for overcoming worry, and three of them impressed me deeply. The first is to imagine the worst possible outcome and accept it—because once we accept the worst, we have nothing left to lose. I realized that acceptance is essential for letting go of anxiety. Even when something terrible happens and drains my motivation, I need to accept that the past cannot be undone, echoing the book\u0027s words: \"It is so. It cannot be otherwise.\"\n\nThe second strategy is to keep yourself so busy that you have no time to worry, a method Carnegie calls \"occupational therapy.\" Looking back on my own experience studying for university entrance exams, I rarely felt anxious about the future while I was focused. Rather than simply being busy, being deeply absorbed in a meaningful activity is one of the most effective ways to overcome worry.\n\nThe third takeaway is realizing how foolish it is to agonize over things that will probably never happen. I used to worry about unlikely worst-case scenarios, so I have started checking the actual odds. As Carnegie points out, the probability of our worst fears coming true is almost always tiny. Frightened by dramatic words like disaster or death, we often worry far more than necessary.\n\nThe most fascinating section for me was Part Seven, \"Six Ways to Prevent Fatigue and Worry and Keep Your Energy and Spirits High,\" which introduces practical habits for preventing exhaustion. The first rule is simple: rest often, and rest before you get tired. Carnegie claims this habit can add an extra hour of high-energy waking life to each day. Like many people, I used to rest only after becoming completely exhausted. However, taking short breaks before fatigue sets in helps prevent stress and worry. Since adopting this rule and taking a brief nap each day, I have noticed a clear improvement in my focus and overall quality of life.\n\nThe second rule focuses on banishing the boredom that leads to fatigue, worry, and resentment. Carnegie explains that boredom is a major cause of exhaustion and suggests acting as if you are genuinely interested in your work. As a university student, I apply this principle by actively choosing classes that truly spark my curiosity.\n\nThis was my first time reading a self-improvement book in English. Learning from the experiences of remarkable people offered me fresh perspectives and broadened my mindset. Reading in English also noticeably improved my reading fluency and vocabulary. Next, I hope to read The 7 Habits of Highly Effective People this year."
+    },
+    {
+        "id":  "word-8",
+        "isPreset":  true,
+        "category":  "自作エッセイ・レポート（Word一括取り込み・自然版）",
+        "title":  "08. What is Bob in A Street Cat Named Bob (Natural)",
+        "summary":  "映画『ボブという名の猫』における猫ボブの視点ショットや行動描写を分析し、主人公ジェームズの薬物依存克服におけるボブの役割を考察したレポート。",
+        "body":  "A Street Cat Named Bob, directed by Roger Spottiswoode, is one of his most memorable films, exploring the struggles of drug addiction and homelessness. The movie is based on the true story of James Bowen, played by Luke Treadaway. After being estranged from his father because of his addiction, James becomes homeless and busks on the streets to survive. With the help of a social worker, he secures public housing and enters a methadone program. One day, he finds an injured stray cat and spends his last bit of money to have it treated. From then on, the two begin living together, and James names the cat Bob. Sitting on James\u0027s shoulder while he busks, Bob draws huge crowds and supports James not only financially, but also emotionally. For someone as easily overwhelmed as James, Bob proves to be an even more effective source of comfort than his social worker. Despite numerous setbacks, James eventually overcomes his addiction and reconciles with his family, which is why many viewers describe the film as a heartwarming, feel-good story.\n\nHowever, several critics argue that the film focuses too heavily on the cat and fails to examine James\u0027s struggle with addiction in depth, noting that James is rarely shown at his lowest moments. As Donald Clarke remarks, \"Nobody should expect a socio-economic analysis of the homelessness crisis.\" Similarly, reviewer Steve Davis observes that the filmmakers \"just scratch the surface of those experiences with drugs.\" This criticism feels persuasive; when I recall the film, the first images that come to mind are Bob perched on James\u0027s shoulder or scenes filmed from Bob\u0027s point of view. Yet this heavy focus on Bob is not necessarily a flaw, because it provides rich visual detail that allows viewers to understand Bob\u0027s character. Spottiswoode succeeds in carefully portraying a silent character who never speaks a word.\n\nIn this essay, I will examine how Bob is depicted in the film and how these visual choices shape his personality. Rather than viewing the film purely as a realistic documentary about addiction, I approach it as a literary work whose strength lies in its symbolic storytelling.\n\nHow, then, is Bob portrayed on screen? Unlike most films, A Street Cat Named Bob makes distinctive use of point-of-view shots from Bob\u0027s perspective. These shots let us see the world through Bob\u0027s eyes, fostering deep empathy for him and captivating audiences—especially cat lovers. As Steve Davis candidly admits, having been rescued emotionally by his own three cats, he could not \"objectively assess the quality of this movie.\" Through these perspective shots, we see that Bob is remarkably observant and cautious; he constantly scans his surroundings and senses trouble before James does. Bob is also framed in sharp contrast to drug use. He clearly dislikes drugs and keeps his distance from people who are using them. When Baz overdoses, and later when James endures painful withdrawal from methadone, Bob watches from afar. Only after James makes it through the worst of withdrawal does Bob come back to his side.\n\nOf course, not every critic interprets Bob so sympathetically. Mike McCahill, who sharply criticizes the film, jokes that the \"feline hero would rather lick his nethers or ponder running into traffic than endure any more of Treadaway\u0027s acoustic guitar stylings.\"\n\nMore importantly, how specifically does Bob help James get clean? Initially, James\u0027s desire to quit methadone is triggered by his friend Baz and his neighbor Betty. After Baz dies of a heroin overdose, James talks with Betty about her brother, who died the same way. Soon afterward, James tells his clinic he wants to come off methadone, but his request is turned down because Christmas is a difficult, emotionally fragile time to quit. Ultimately, it is Bob who drives James\u0027s decisive turning point. When Bob goes missing for several days, James becomes emotionally unstable, and two men try to offer him drugs. Anyone would expect him to relapse, yet James refuses and chooses to wait for Bob instead. This moment proves that Bob means more to James than drugs ever could. By putting Bob first even in his absence—and then welcoming his loyal companion home—James gains the resolve to quit methadone for good. As James Bowen told journalist Stephanie Bunbury, Bob gave him \"the determination to knuckle down and get over it. Using drugs is a selfish thing; Bob gave me something else to focus on.\"\n\nAt times, Bob also appears to act impulsively. When James visits his father\u0027s house, Bob leaps off James and bolts around the rooms; later, when a dog glares at him while James is talking to a woman, Bob runs away despite being safe on James\u0027s shoulder. These moments can be interpreted in two ways. The first highlights the strength of their bond: Bob is an independent creature, yet he always chooses to return to James, proving how deep their connection has become. Critics frequently note this emotional tie, with Donald Clarke calling Bob James\u0027s \"emotional anchor.\" A second interpretation is that Bob has quietly been watching over James ever since James rescued him. Perhaps Bob senses that visiting James\u0027s father over Christmas could trigger depression, or even gives James an emotional test that pushes him to overcome his addiction. Reviewers Frederic and Mary Ann Brussat describe Bob and cats like him as \"loyal and devoted animals.\" At first glance, viewing Bob as deliberately guiding James might seem far-fetched, yet if we read the film as a story about returning a kindness, that interpretation becomes hard to dismiss.\n\nTaken as a whole, the film shows us who Bob is not through a single scene, but across the entire narrative. While focusing so closely on Bob may come at the cost of a harsher, more detailed portrayal of James\u0027s addiction, it succeeds vividly in bringing Bob\u0027s personality to life and opening the film to richer interpretations. What does Bob truly see—himself, James, or something deeper still?"
+    }
+];
+
+      PRESET_ARTICLES.forEach((a) => {
+        if (!a.category) a.category = "自作英作文【読みやすい自然版】";
+      });
+      PRESET_ARTICLES.push(...WORD_IMPORTED_ARTICLES);
+
+      /* =========================================================
+       * 2. アプリ状態管理
+       * ========================================================= */
+      const state = {
+        customArticles: [],
+        showPhonetics: true,
+        currentArticle: PRESET_ARTICLES[0],
+        sentences: [],
+        speechRate: 1.0,
+        voices: [],
+        selectedVoiceURI: "",
+        playbackState: "idle", // 'idle' | 'playing' | 'paused'
+        playMode: "continuous", // 'continuous' | 'single' | 'loop'
+        currentSentenceIndex: 0,
+        playbackToken: 0,
+        dictCache: new Map(),
+        activeDictEntry: null,
+        selectedWordEl: null
+      };
+
+      /* =========================================================
+       * 3. DOM参照
+       * ========================================================= */
+      const $ = (id) => document.getElementById(id);
+
+      const dom = {
+        headerArticleStat: $("headerArticleStat"),
+        tabBtns: document.querySelectorAll(".tab-btn"),
+        tabPanels: {
+          reader: $("tab-reader"),
+          data: $("tab-data")
+        },
+        articleSelect: $("articleSelect"),
+        deleteArticleBtn: $("deleteArticleBtn"),
+        toggleCustomBtn: $("toggleCustomBtn"),
+        customInputWrap: $("customInputWrap"),
+        customTitleInput: $("customTitleInput"),
+        customSummaryInput: $("customSummaryInput"),
+        customBodyInput: $("customBodyInput"),
+        setCustomBtn: $("setCustomBtn"),
+        saveAndSetCustomBtn: $("saveAndSetCustomBtn"),
+        clearCustomBtn: $("clearCustomBtn"),
+        speechStatusBadge: $("speechStatusBadge"),
+        playAllBtn: $("playAllBtn"),
+        pauseBtn: $("pauseBtn"),
+        stopBtn: $("stopBtn"),
+        speedButtons: document.querySelectorAll(".speed-btn"),
+        voiceSelect: $("voiceSelect"),
+        articleTitleDisplay: $("articleTitleDisplay"),
+        articleSummaryDisplay: $("articleSummaryDisplay"),
+        sentenceList: $("sentenceList"),
+        togglePhoneticsBtn: $("togglePhoneticsBtn"),
+        phoneticsLegend: $("phoneticsLegend"),
+        statCustomCount: $("statCustomCount"),
+        statPresetCount: $("statPresetCount"),
+        exportJsonBtn: $("exportJsonBtn"),
+        importJsonBtn: $("importJsonBtn"),
+        importFileInput: $("importFileInput"),
+        dataStatusLog: $("dataStatusLog"),
+
+        dictModalBackdrop: $("dictModalBackdrop"),
+        dictWordTitle: $("dictWordTitle"),
+        dictSpeakBtn: $("dictSpeakBtn"),
+        dictPhonetic: $("dictPhonetic"),
+        dictPos: $("dictPos"),
+        dictCloseBtn: $("dictCloseBtn"),
+        dictLoading: $("dictLoading"),
+        dictContent: $("dictContent"),
+        dictJaMeaning: $("dictJaMeaning"),
+        dictEnDefinition: $("dictEnDefinition"),
+        dictSynSection: $("dictSynSection"),
+        dictSynonyms: $("dictSynonyms"),
+        dictExSection: $("dictExSection"),
+        dictExampleEn: $("dictExampleEn"),
+        dictExampleJa: $("dictExampleJa"),
+        toast: $("toast")
+      };
+
+      /* =========================================================
+       * 4. ユーティリティ
+       * ========================================================= */
+      let toastTimer = null;
+      function showToast(message) {
+        dom.toast.textContent = message;
+        dom.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toast.classList.remove("show");
+        }, 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizeWord(word) {
+        return String(word || "")
+          .trim()
+          .replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "")
+          .toLowerCase();
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      /**
+       * 略語ピリオド（Mr., U.S., e.g. 等）や小数点で誤分割しない英文分割ロジック
+       */
+      function splitIntoSentences(rawText) {
+        if (!rawText || !rawText.trim()) return [];
+        const DOT_PLACEHOLDER = "\uE000";
+
+        // 段落区切り（空行）を保持しつつ、単一改行はスペースに変換
+        const paragraphs = rawText
+          .replace(/\r\n/g, "\n")
+          .split(/\n{2,}/)
+          .map((p) => p.replace(/\n+/g, " ").replace(/\s+/g, " ").trim())
+          .filter(Boolean);
+
+        const abbrPattern = /\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|Mt|vs|etc|e\.g|i\.e|a\.m|p\.m|U\.S|U\.S\.A|U\.K|U\.N|E\.U|No|Fig|Vol|Inc|Ltd|Co|Corp|Gov|Sen|Rep|Gen|Col|Lt|Sgt|Capt|Rev|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|Ph\.D)\./gi;
+
+        const result = [];
+        for (const para of paragraphs) {
+          let safe = para;
+          // 1) 三点リーダー保護
+          safe = safe.replace(/\.{3}/g, DOT_PLACEHOLDER.repeat(3));
+          // 2) 小数点・バージョン番号保護 (例: 3.14, 2.0)
+          safe = safe.replace(/(\d)\.(\d)/g, `$1${DOT_PLACEHOLDER}$2`);
+          // 3) 既知の略語保護（e.g. や U.S. 内部のピリオドも含む）
+          safe = safe.replace(abbrPattern, (m) => m.replace(/\./g, DOT_PLACEHOLDER));
+          // 4) 連続頭字語保護 (例: A.I., J.K., D.C.)
+          safe = safe.replace(/\b(?:[A-Za-z]\.){2,}/g, (m) => m.replace(/\./g, DOT_PLACEHOLDER));
+
+          // 文末記号（. ! ? + 任意の閉じ引用符・括弧）の直後の空白で分割
+          const parts = safe.match(/[^.!?]+(?:[.!?]+["'”’)\]]*|$)/g) || [safe];
+          for (const part of parts) {
+            const restored = part.replaceAll(DOT_PLACEHOLDER, ".").trim();
+            if (restored) result.push(restored);
+          }
+        }
+        return result;
+      }
+
+      /* =========================================================
+       * 5. localStorage 読み書き
+       * ========================================================= */
+      function loadStorage() {
+        const savedPhonetics = localStorage.getItem(STORAGE_KEYS.SHOW_PHONETICS);
+        if (savedPhonetics !== null) {
+          state.showPhonetics = savedPhonetics === "true";
+        }
+
+        try {
+          const savedArticles = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_ARTICLES) || "[]");
+          if (Array.isArray(savedArticles)) state.customArticles = savedArticles;
+        } catch {
+          state.customArticles = [];
+        }
+
+        const savedVoice = localStorage.getItem(STORAGE_KEYS.VOICE_URI);
+        if (savedVoice) state.selectedVoiceURI = savedVoice;
+
+        const savedRate = parseFloat(localStorage.getItem(STORAGE_KEYS.SPEECH_RATE) || "1.0");
+        if ([0.8, 1.0, 1.2, 1.5].includes(savedRate)) {
+          state.speechRate = savedRate;
+        }
+      }
+
+      function persistCustomArticles() {
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_ARTICLES, JSON.stringify(state.customArticles));
+        updateStatsUI();
+      }
+
+      function updateStatsUI() {
+        const cCount = state.customArticles.length;
+        const wordMatches = String(state.currentArticle?.body || "").match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g);
+        const wCount = wordMatches ? wordMatches.length : 0;
+        dom.headerArticleStat.textContent = `${state.sentences.length}文 / ${wCount}語`;
+        dom.statCustomCount.textContent = String(cCount);
+        dom.statPresetCount.textContent = String(PRESET_ARTICLES.length);
+      }
+
+      /* =========================================================
+       * 6. 記事選択・表示（単語タップ対応）
+       * ========================================================= */
+      function getAllArticles() {
+        return [...PRESET_ARTICLES, ...state.customArticles];
+      }
+
+      function renderArticleDropdown() {
+        const select = dom.articleSelect;
+        select.innerHTML = "";
+
+        const categoryMap = new Map();
+        for (const art of PRESET_ARTICLES) {
+          const cat = art.category || "自作英作文【読みやすい自然版】";
+          if (!categoryMap.has(cat)) categoryMap.set(cat, []);
+          categoryMap.get(cat).push(art);
+        }
+        for (const [catName, arts] of categoryMap.entries()) {
+          const group = document.createElement("optgroup");
+          group.label = catName;
+          for (const art of arts) {
+            const opt = document.createElement("option");
+            opt.value = art.id;
+            opt.textContent = art.title;
+            group.appendChild(opt);
+          }
+          select.appendChild(group);
+        }
+
+        if (state.customArticles.length > 0) {
+          const customGroup = document.createElement("optgroup");
+          customGroup.label = "マイ記事（保存済み）";
+          for (const art of state.customArticles) {
+            const opt = document.createElement("option");
+            opt.value = art.id;
+            opt.textContent = art.title;
+            customGroup.appendChild(opt);
+          }
+          select.appendChild(customGroup);
+        }
+
+        if (state.currentArticle && state.currentArticle.id) {
+          select.value = state.currentArticle.id;
+        }
+        dom.deleteArticleBtn.classList.toggle(
+          "hidden",
+          !state.currentArticle || state.currentArticle.isPreset || state.currentArticle.isTemp
+        );
+      }
+
+      function setArticle(article) {
+        stopSpeech();
+        state.currentArticle = article;
+        state.sentences = splitIntoSentences(article.body);
+        state.currentSentenceIndex = 0;
+
+        dom.articleTitleDisplay.textContent = article.title || "無題の記事";
+        if (article.summary && article.summary.trim()) {
+          dom.articleSummaryDisplay.textContent = article.summary;
+          dom.articleSummaryDisplay.classList.remove("hidden");
+        } else {
+          dom.articleSummaryDisplay.classList.add("hidden");
+        }
+
+        renderSentences();
+        renderArticleDropdown();
+        updateStatsUI();
+      }
+
+      const SILENT_H_WORDS = new Set(["hour", "hours", "honest", "honestly", "honor", "honour", "heir", "herb", "herbs"]);
+      const Y_SOUND_START = /^(uni|use|usa|usu|uti|eu|ew|one|once)/i;
+      const VOWEL_SOUND_END = /(?:[aeiouy]|ow|aw|ew|igh|ough|ay|ey|oy)$/i;
+
+      function startsWithVowelSound(word) {
+        const w = word.toLowerCase();
+        if (!w) return false;
+        if (SILENT_H_WORDS.has(w)) return true;
+        if (Y_SOUND_START.test(w)) return false;
+        return /^[aeiou]/.test(w);
+      }
+
+      function getEndingConsonantSound(word) {
+        const w = word.toLowerCase();
+        if (!w || w.length < 2) return null;
+        // サイレントe (make, time, live, more, care, have, come, life, etc.)
+        if (/[^aeiou]e$/.test(w) && !/(?:ee|oe|ye|le)$/.test(w) && !/^(the|be|he|me|we|she)$/.test(w)) {
+          const prev = w[w.length - 2];
+          if (prev === "c") return "s";
+          if (prev === "g") return "j";
+          return prev;
+        }
+        if (/(?:sh|ch|th|ng)$/.test(w)) return w.slice(-2);
+        if (/[bcdfghjklmnpqrstvwxz]$/.test(w)) {
+          if (w.endsWith("w") || w.endsWith("y") || w.endsWith("h")) return null;
+          return w[w.length - 1];
+        }
+        return null;
+      }
+
+      function getStartingConsonantSound(word) {
+        const w = word.toLowerCase();
+        if (!w || startsWithVowelSound(w)) return null;
+        if (/^(sh|ch|th)/.test(w)) return w.slice(0, 2);
+        if (/^kn/.test(w)) return "n";
+        if (/^wr/.test(w)) return "r";
+        if (/^ph/.test(w)) return "f";
+        return w[0];
+      }
+
+      function isSameConsonantGroup(c1, c2) {
+        if (!c1 || !c2) return false;
+        if (c1 === c2) return true;
+        const pairs = [
+          ["t", "d"], ["d", "t"],
+          ["p", "b"], ["b", "p"],
+          ["k", "g"], ["g", "k"], ["k", "c"], ["c", "k"],
+          ["s", "z"], ["z", "s"],
+          ["f", "v"], ["v", "f"]
+        ];
+        return pairs.some(([a, b]) => a === c1 && b === c2);
+      }
+
+      function shouldElideFinalTD(word, nextWord) {
+        if (!word || !nextWord) return false;
+        const w = word.toLowerCase();
+        if (w.length < 3) return false;
+        if (!/[td]$/.test(w)) return false;
+        // 直前が子音またはn/s/f/k/p等の後に続く語末t/d（例: don't, and, first, must, just, best, different）
+        if (!/(?:n't|n’t|[nslfkpct]t|[nlr]d)$/.test(w)) return false;
+        return !startsWithVowelSound(nextWord);
+      }
+
+      function updatePhoneticsUI() {
+        dom.sentenceList.classList.toggle("hide-phonetics", !state.showPhonetics);
+        dom.togglePhoneticsBtn.classList.toggle("active", state.showPhonetics);
+        dom.togglePhoneticsBtn.setAttribute("aria-pressed", String(state.showPhonetics));
+        dom.togglePhoneticsBtn.textContent = state.showPhonetics
+          ? "🔗 音のつながり表示: ON"
+          : "🔗 音のつながり表示: OFF";
+        dom.phoneticsLegend.classList.toggle("hidden", !state.showPhonetics);
+      }
+
+      function renderSentences() {
+        const list = dom.sentenceList;
+        list.innerHTML = "";
+        updatePhoneticsUI();
+
+        if (state.sentences.length === 0) {
+          list.innerHTML = `<div class="empty-state">表示できる英文がありません。自由入力欄から英文をセットしてください。</div>`;
+          return;
+        }
+
+        const tokenRegex = /([A-Za-z]+(?:['’-][A-Za-z]+)*)|([^A-Za-z]+)/g;
+
+        state.sentences.forEach((sentence, idx) => {
+          const item = document.createElement("div");
+          item.className = "sentence-item";
+          item.dataset.index = String(idx);
+
+          const ctrlCol = document.createElement("div");
+          ctrlCol.className = "sentence-controls";
+
+          const playBtn = document.createElement("button");
+          playBtn.type = "button";
+          playBtn.className = "sentence-play-btn";
+          playBtn.title = "この文だけ再生";
+          playBtn.setAttribute("aria-label", `第${idx + 1}文を再生`);
+          playBtn.textContent = "▶";
+          playBtn.addEventListener("click", () => {
+            playSingleSentence(idx, false);
+          });
+
+          const loopBtn = document.createElement("button");
+          loopBtn.type = "button";
+          loopBtn.className = "sentence-loop-btn";
+          loopBtn.title = "この文をリピート再生（音読練習用）";
+          loopBtn.setAttribute("aria-label", `第${idx + 1}文をリピート再生`);
+          loopBtn.textContent = "🔁";
+          loopBtn.addEventListener("click", () => {
+            if (state.playbackState === "playing" && state.playMode === "loop" && state.currentSentenceIndex === idx) {
+              stopSpeech();
+            } else {
+              playSingleSentence(idx, true);
+            }
+          });
+
+          ctrlCol.appendChild(playBtn);
+          ctrlCol.appendChild(loopBtn);
+
+          const textDiv = document.createElement("div");
+          textDiv.className = "sentence-text";
+
+          const tokens = [];
+          let match;
+          while ((match = tokenRegex.exec(sentence)) !== null) {
+            if (match[1]) {
+              tokens.push({ type: "word", text: match[1] });
+            } else if (match[2]) {
+              tokens.push({ type: "sep", text: match[2] });
+            }
+          }
+
+          for (let t = 0; t < tokens.length; t++) {
+            const tok = tokens[t];
+            if (tok.type === "word") {
+              const rawWord = tok.text;
+              const clean = normalizeWord(rawWord);
+              const nextSep = tokens[t + 1];
+              const nextWordTok = tokens[t + 2];
+              const hasPlainSpace = nextSep && nextSep.type === "sep" && /^[ \t]+$/.test(nextSep.text) && nextWordTok && nextWordTok.type === "word";
+
+              const elideLast = hasPlainSpace && shouldElideFinalTD(rawWord, nextWordTok.text);
+
+              const span = document.createElement("span");
+              span.className = "word-token";
+              span.dataset.word = clean;
+
+              if (elideLast) {
+                span.appendChild(document.createTextNode(rawWord.slice(0, -1)));
+                const elideSpan = document.createElement("span");
+                elideSpan.className = "elided-char";
+                elideSpan.textContent = rawWord.slice(-1);
+                span.appendChild(elideSpan);
+              } else {
+                span.textContent = rawWord;
+              }
+
+              span.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openDictionaryForWord(rawWord, span);
+              });
+              textDiv.appendChild(span);
+
+              // 単語間の音のつながり（リンキング / 同子音連結）
+              if (hasPlainSpace) {
+                const endC = getEndingConsonantSound(rawWord);
+                const nextV = startsWithVowelSound(nextWordTok.text);
+                const startC = getStartingConsonantSound(nextWordTok.text);
+
+                if (endC && nextV) {
+                  const link = document.createElement("span");
+                  link.className = "link-mark link-cv";
+                  link.title = "リンキング（子音＋母音をつなげて発音）";
+                  link.textContent = "‿";
+                  textDiv.appendChild(document.createTextNode(" "));
+                  textDiv.appendChild(link);
+                  textDiv.appendChild(document.createTextNode(" "));
+                  t += 1; // consume nextSep
+                } else if (endC && startC && isSameConsonantGroup(endC, startC)) {
+                  const link = document.createElement("span");
+                  link.className = "link-mark link-cc";
+                  link.title = "同子音連結（2つの子音を1つにまとめて発音）";
+                  link.textContent = "‿";
+                  textDiv.appendChild(document.createTextNode(" "));
+                  textDiv.appendChild(link);
+                  textDiv.appendChild(document.createTextNode(" "));
+                  t += 1; // consume nextSep
+                }
+              }
+            } else {
+              textDiv.appendChild(document.createTextNode(tok.text));
+            }
+          }
+
+          item.appendChild(ctrlCol);
+          item.appendChild(textDiv);
+          list.appendChild(item);
+        });
+      }
+
+      /* =========================================================
+       * 7. Web Speech API（iOS Safari対応 ＆ スムーズ連続再生）
+       * ========================================================= */
+      const synth = window.speechSynthesis || null;
+
+      function formatVoiceLabel(voice) {
+        const lang = (voice.lang || "").replace("_", "-");
+        const regionMap = {
+          "en-US": "US",
+          "en-GB": "UK",
+          "en-AU": "AU",
+          "en-CA": "CA",
+          "en-IE": "IE",
+          "en-IN": "IN",
+          "en-NZ": "NZ",
+          "en-ZA": "ZA"
+        };
+        const prefix = regionMap[lang] ? `[${regionMap[lang]}]` : `[${lang || "EN"}]`;
+        return `${prefix} ${voice.name}`;
+      }
+
+      function loadVoices() {
+        if (!synth) {
+          dom.voiceSelect.innerHTML = `<option value="">このブラウザは音声読み上げ非対応です</option>`;
+          return;
+        }
+        const allVoices = synth.getVoices() || [];
+        const noveltyRegex = /(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Eddy|Flo|Good News|Grandma|Grandpa|Jester|Organ|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy)/i;
+
+        const cleanEnVoices = allVoices.filter(
+          (v) => /^en([-_]|$)/i.test(v.lang || "") && !noveltyRegex.test(v.name || "")
+        );
+
+        const pickBest = (langPattern, preferredNames, maxCount) => {
+          const pool = cleanEnVoices.filter((v) => langPattern.test((v.lang || "").replace("_", "-")));
+          const scored = pool.map((v) => {
+            const name = v.name || "";
+            let score = 0;
+            const prefIdx = preferredNames.findIndex((p) => p.test(name));
+            if (prefIdx >= 0) score += 100 - prefIdx * 10;
+            if (/Natural|Enhanced|Premium|Google/i.test(name)) score += 20;
+            if (v.localService) score += 5;
+            return { voice: v, score };
+          });
+          scored.sort((a, b) => b.score - a.score || a.voice.name.localeCompare(b.voice.name));
+          // 同名（Enhancedと通常など）の重複を減らしつつ上位を取得
+          const picked = [];
+          const seenBase = new Set();
+          for (const item of scored) {
+            const base = item.voice.name.replace(/\s*\(.*?\)\s*/g, "").trim().toLowerCase();
+            if (seenBase.has(base)) continue;
+            seenBase.add(base);
+            picked.push(item.voice);
+            if (picked.length >= maxCount) break;
+          }
+          return picked;
+        };
+
+        let selectedVoices = [
+          ...pickBest(/^en-US$/i, [/Samantha/i, /Google US English/i, /Aria/i, /Jenny/i, /Ava/i, /Alex/i, /Guy/i, /David/i, /Zira/i], 3),
+          ...pickBest(/^en-GB$/i, [/Daniel/i, /Google UK English Female/i, /Google UK English Male/i, /Sonia/i, /Ryan/i, /Martha/i, /Serena/i, /George/i, /Hazel/i], 2),
+          ...pickBest(/^en-AU$/i, [/Karen/i, /Natasha/i, /Catherine/i, /Gordon/i], 1)
+        ];
+
+        if (selectedVoices.length === 0) {
+          selectedVoices = cleanEnVoices.slice(0, 6);
+        }
+
+        state.voices = selectedVoices;
+        dom.voiceSelect.innerHTML = "";
+
+        if (selectedVoices.length === 0) {
+          dom.voiceSelect.innerHTML = `<option value="">デフォルト英語音声 (en-US)</option>`;
+          return;
+        }
+
+        selectedVoices.forEach((voice) => {
+          const opt = document.createElement("option");
+          opt.value = voice.voiceURI;
+          opt.textContent = formatVoiceLabel(voice);
+          dom.voiceSelect.appendChild(opt);
+        });
+
+        const matched = selectedVoices.find((v) => v.voiceURI === state.selectedVoiceURI);
+        if (matched) {
+          dom.voiceSelect.value = matched.voiceURI;
+        } else {
+          state.selectedVoiceURI = selectedVoices[0].voiceURI;
+          dom.voiceSelect.value = selectedVoices[0].voiceURI;
+        }
+      }
+
+function initVoices() {
+        loadVoices();
+        if (synth) {
+          synth.onvoiceschanged = loadVoices;
+          // iOS Safari 非同期読み込み対策のフォールバックリトライ
+          [150, 500, 1200, 2500].forEach((ms) => {
+            setTimeout(() => {
+              if (state.voices.length === 0) loadVoices();
+            }, ms);
+          });
+        }
+      }
+
+      function getSelectedVoice() {
+        return state.voices.find((v) => v.voiceURI === state.selectedVoiceURI) || null;
+      }
+
+      function updateSpeechControlsUI() {
+        const playing = state.playbackState === "playing";
+        const paused = state.playbackState === "paused";
+
+        dom.playAllBtn.textContent = paused ? "▶ 再開" : "▶ 再生";
+        dom.playAllBtn.disabled = playing && state.playMode === "continuous";
+        dom.pauseBtn.disabled = !playing;
+        dom.stopBtn.disabled = state.playbackState === "idle";
+
+        dom.sentenceList.querySelectorAll(".sentence-loop-btn").forEach((b, i) => b.classList.toggle("looping", playing && state.playMode === "loop" && i === state.currentSentenceIndex));
+        dom.speechStatusBadge.textContent = playing && state.playMode === "loop" ? `リピート中 (第${state.currentSentenceIndex + 1}文)` : playing
+          ? `再生中 (${state.currentSentenceIndex + 1}/${state.sentences.length})`
+          : paused
+            ? `一時停止 (${state.currentSentenceIndex + 1}/${state.sentences.length})`
+            : "待機中";
+      }
+
+      function highlightSentence(index) {
+        const items = dom.sentenceList.querySelectorAll(".sentence-item");
+        items.forEach((el, idx) => {
+          const isActive = idx === index;
+          el.classList.toggle("active-sentence", isActive);
+          if (isActive) {
+            const rect = el.getBoundingClientRect();
+            const outOfView = rect.top < 120 || rect.bottom > window.innerHeight - 60;
+            if (outOfView) {
+              el.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          }
+        });
+      }
+
+      function clearSentenceHighlight() {
+        dom.sentenceList.querySelectorAll(".sentence-item.active-sentence").forEach((el) => {
+          el.classList.remove("active-sentence");
+        });
+      }
+
+      function speakSentenceAt(index, token) {
+        if (!synth) {
+          showToast("このブラウザは音声読み上げに対応していません");
+          return;
+        }
+        if (token !== state.playbackToken) return;
+        if (index >= state.sentences.length) {
+          stopSpeech();
+          return;
+        }
+
+        state.currentSentenceIndex = index;
+        state.playbackState = "playing";
+        highlightSentence(index);
+        updateSpeechControlsUI();
+
+        const utter = new SpeechSynthesisUtterance(state.sentences[index]);
+        const voice = getSelectedVoice();
+        if (voice) {
+          utter.voice = voice;
+          utter.lang = voice.lang;
+        } else {
+          utter.lang = "en-US";
+        }
+        utter.rate = state.speechRate;
+        utter.pitch = 1.0;
+
+        utter.onend = () => {
+          if (token !== state.playbackToken) return;
+          if (state.playMode === "loop" && state.playbackState === "playing") {
+            setTimeout(() => {
+              if (token === state.playbackToken && state.playbackState === "playing") {
+                speakSentenceAt(index, token);
+              }
+            }, 350);
+          } else if (state.playMode === "continuous" && state.playbackState === "playing") {
+            if (index + 1 < state.sentences.length) {
+              // ポーズを入れずに即座に次の文を再生
+              speakSentenceAt(index + 1, token);
+            } else {
+              stopSpeech();
+            }
+          } else {
+            stopSpeech();
+          }
+        };
+
+        utter.onerror = (e) => {
+          if (token !== state.playbackToken) return;
+          if (e.error === "canceled" || e.error === "interrupted") return;
+          stopSpeech();
+        };
+
+        synth.speak(utter);
+      }
+
+      function playContinuous() {
+        if (!synth || state.sentences.length === 0) return;
+        const startIdx = state.playbackState === "paused" ? state.currentSentenceIndex : 0;
+        state.playMode = "continuous";
+        state.playbackToken += 1;
+        const token = state.playbackToken;
+        synth.cancel();
+        speakSentenceAt(startIdx, token);
+      }
+
+      function playSingleSentence(index, loop = false) {
+        if (!synth || index < 0 || index >= state.sentences.length) return;
+        state.playMode = loop ? "loop" : "single";
+        state.playbackToken += 1;
+        const token = state.playbackToken;
+        synth.cancel();
+        speakSentenceAt(index, token);
+      }
+
+      function pauseSpeech() {
+        if (!synth || state.playbackState !== "playing") return;
+        // iOS Safariで pause()/resume() が無音になる不具合を避けるため、現在文インデックスを保持して cancel し、再開時に確実に再発話する
+        state.playbackToken += 1;
+        state.playbackState = "paused";
+        synth.cancel();
+        updateSpeechControlsUI();
+      }
+
+      function stopSpeech() {
+        state.playbackToken += 1;
+        state.playbackState = "idle";
+        state.currentSentenceIndex = 0;
+        if (synth) synth.cancel();
+        clearSentenceHighlight();
+        updateSpeechControlsUI();
+      }
+
+      function speakSingleWord(word, audioUrl) {
+        if (audioUrl) {
+          try {
+            const audio = new Audio(audioUrl);
+            audio.play().catch(() => speakWordWithTTS(word));
+            return;
+          } catch {
+            // fallback to TTS
+          }
+        }
+        speakWordWithTTS(word);
+      }
+
+      function speakWordWithTTS(word) {
+        if (!synth || !word) return;
+        // 記事再生中なら一度止める
+        if (state.playbackState === "playing") {
+          pauseSpeech();
+        }
+        synth.cancel();
+        const utter = new SpeechSynthesisUtterance(word);
+        const voice = getSelectedVoice();
+        if (voice) {
+          utter.voice = voice;
+          utter.lang = voice.lang;
+        } else {
+          utter.lang = "en-US";
+        }
+        utter.rate = Math.min(1.0, state.speechRate);
+        synth.speak(utter);
+      }
+
+      /* =========================================================
+       * 8. 辞書API 2種並列連携（Free Dictionary + MyMemory）
+       * ========================================================= */
+      async function fetchFreeDictionary(word) {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+        if (!res.ok) throw new Error("Not found");
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length === 0) throw new Error("Empty");
+
+        const entry = data[0];
+        let phonetic = entry.phonetic || "";
+        let audioUrl = "";
+
+        if (Array.isArray(entry.phonetics)) {
+          for (const p of entry.phonetics) {
+            if (!phonetic && p.text) phonetic = p.text;
+            if (!audioUrl && p.audio) audioUrl = p.audio;
+          }
+        }
+        if (audioUrl && audioUrl.startsWith("//")) {
+          audioUrl = "https:" + audioUrl;
+        }
+
+        let partOfSpeech = "";
+        let enDefinition = "";
+        let exampleEn = "";
+        const synSet = new Set();
+
+        if (Array.isArray(entry.meanings)) {
+          for (const m of entry.meanings) {
+            if (!partOfSpeech && m.partOfSpeech) partOfSpeech = m.partOfSpeech;
+            if (Array.isArray(m.synonyms)) {
+              m.synonyms.forEach((s) => s && synSet.add(s));
+            }
+            if (Array.isArray(m.definitions)) {
+              for (const d of m.definitions) {
+                if (!enDefinition && d.definition) enDefinition = d.definition;
+                if (!exampleEn && d.example) exampleEn = d.example;
+                if (Array.isArray(d.synonyms)) {
+                  d.synonyms.forEach((s) => s && synSet.add(s));
+                }
+              }
+            }
+          }
+        }
+
+        return {
+          word: entry.word || word,
+          phonetic,
+          audioUrl,
+          partOfSpeech,
+          enDefinition,
+          synonyms: Array.from(synSet).slice(0, 8),
+          exampleEn
+        };
+      }
+
+      async function fetchMyMemoryJa(text) {
+        if (!text || !text.trim()) return "";
+        const res = await fetch(
+          `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ja`
+        );
+        if (!res.ok) throw new Error("Translation error");
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText || "";
+        if (!translated || /MYMEMORY WARNING/i.test(translated)) return "";
+        return translated.trim();
+      }
+
+      async function lookupWord(rawWord) {
+        const clean = normalizeWord(rawWord);
+        if (!clean) return null;
+
+
+        if (state.dictCache.has(clean)) {
+          return state.dictCache.get(clean);
+        }
+
+        const [dictRes, jaRes] = await Promise.allSettled([
+          fetchFreeDictionary(clean),
+          fetchMyMemoryJa(clean)
+        ]);
+
+        const dictData = dictRes.status === "fulfilled" ? dictRes.value : null;
+        const jaMeaning = jaRes.status === "fulfilled" && jaRes.value ? jaRes.value : "";
+
+        let exampleJa = "";
+        if (dictData && dictData.exampleEn) {
+          try {
+            exampleJa = await fetchMyMemoryJa(dictData.exampleEn);
+          } catch {
+            exampleJa = "";
+          }
+        }
+
+        const merged = {
+          word: dictData?.word || rawWord.trim(),
+          phonetic: dictData?.phonetic || "",
+          audioUrl: dictData?.audioUrl || "",
+          partOfSpeech: dictData?.partOfSpeech || "",
+          jaMeaning: jaMeaning || "（日本語訳を取得できませんでした）",
+          enDefinition: dictData?.enDefinition || "",
+          synonyms: dictData?.synonyms || [],
+          exampleEn: dictData?.exampleEn || "",
+          exampleJa
+        };
+
+        state.dictCache.set(clean, merged);
+        return merged;
+      }
+
+      async function openDictionaryForWord(rawWord, spanEl) {
+        const clean = normalizeWord(rawWord);
+        if (!clean) return;
+
+        if (state.selectedWordEl) {
+          state.selectedWordEl.classList.remove("selected-word");
+        }
+        state.selectedWordEl = spanEl || null;
+        if (state.selectedWordEl) {
+          state.selectedWordEl.classList.add("selected-word");
+        }
+
+        state.activeDictEntry = { word: rawWord.trim(), audioUrl: "" };
+        dom.dictWordTitle.textContent = rawWord.trim();
+        dom.dictPhonetic.textContent = "";
+        dom.dictPos.classList.add("hidden");
+        dom.dictLoading.classList.remove("hidden");
+        dom.dictContent.classList.add("hidden");
+        dom.dictModalBackdrop.classList.add("open");
+
+        const entry = await lookupWord(rawWord);
+        if (!dom.dictModalBackdrop.classList.contains("open")) return;
+        if (!entry) {
+          closeDictionaryModal();
+          return;
+        }
+
+        state.activeDictEntry = entry;
+        dom.dictWordTitle.textContent = entry.word;
+        dom.dictPhonetic.textContent = entry.phonetic || "";
+
+        if (entry.partOfSpeech) {
+          dom.dictPos.textContent = entry.partOfSpeech;
+          dom.dictPos.classList.remove("hidden");
+        } else {
+          dom.dictPos.classList.add("hidden");
+        }
+
+        dom.dictJaMeaning.textContent = entry.jaMeaning;
+        dom.dictEnDefinition.textContent =
+          entry.enDefinition || "辞書データに登録がありませんでした（翻訳APIの日本語訳のみ表示しています）。";
+
+        if (entry.synonyms && entry.synonyms.length > 0) {
+          dom.dictSynonyms.innerHTML = entry.synonyms
+            .map((s) => `<span class="syn-tag">${escapeHtml(s)}</span>`)
+            .join("");
+          dom.dictSynSection.classList.remove("hidden");
+        } else {
+          dom.dictSynSection.classList.add("hidden");
+        }
+
+        if (entry.exampleEn) {
+          dom.dictExampleEn.textContent = entry.exampleEn;
+          dom.dictExampleJa.textContent = entry.exampleJa || "";
+          dom.dictExSection.classList.remove("hidden");
+        } else {
+          dom.dictExSection.classList.add("hidden");
+        }
+
+        dom.dictLoading.classList.add("hidden");
+        dom.dictContent.classList.remove("hidden");
+      }
+
+      function closeDictionaryModal() {
+        dom.dictModalBackdrop.classList.remove("open");
+        if (state.selectedWordEl) {
+          state.selectedWordEl.classList.remove("selected-word");
+          state.selectedWordEl = null;
+        }
+      }
+
+      /* =========================================================
+       * 9. データ入出力（JSON エクスポート ＆ マージインポート）
+       * ========================================================= */
+      function exportBackupJson() {
+        const payload = {
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          customArticles: state.customArticles
+        };
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "english_reader_backup.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        dom.dataStatusLog.textContent = `バックアップを書き出しました（マイ記事: ${state.customArticles.length}件）。`;
+        dom.dataStatusLog.classList.add("show");
+        showToast("english_reader_backup.json を書き出しました");
+      }
+
+      function importBackupJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            if (!parsed || typeof parsed !== "object") {
+              throw new Error("不正なJSON形式です");
+            }
+
+            const incomingArticles = Array.isArray(parsed.customArticles) ? parsed.customArticles : [];
+            const existingArticleKeys = new Set(
+              getAllArticles().map((a) => `${(a.title || "").trim()}::${(a.body || "").trim()}`)
+            );
+            let addedArticles = 0;
+            let skippedArticles = 0;
+
+            for (const art of incomingArticles) {
+              if (!art || !art.body) continue;
+              const sig = `${(art.title || "").trim()}::${(art.body || "").trim()}`;
+              if (existingArticleKeys.has(sig)) {
+                skippedArticles += 1;
+                continue;
+              }
+              existingArticleKeys.add(sig);
+              state.customArticles.push({
+                id: "custom-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+                isPreset: false,
+                title: String(art.title || "インポート記事"),
+                summary: String(art.summary || ""),
+                body: String(art.body)
+              });
+              addedArticles += 1;
+            }
+
+            persistCustomArticles();
+            renderArticleDropdown();
+
+            const msg = `読み込み完了：マイ記事 +${addedArticles}件（重複スキップ ${skippedArticles}件）を追加しました。`;
+            dom.dataStatusLog.textContent = msg;
+            dom.dataStatusLog.classList.add("show");
+            showToast("データをマージして読み込みました");
+          } catch (err) {
+            dom.dataStatusLog.textContent = `読み込みに失敗しました: ${err.message}`;
+            dom.dataStatusLog.classList.add("show");
+            showToast("JSONファイルの読み込みに失敗しました");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* =========================================================
+       * 10. イベント登録 ＆ 初期化
+       * ========================================================= */
+      function bindEvents() {
+        // タブ切り替え
+        dom.tabBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset.tab;
+            dom.tabBtns.forEach((b) => {
+              const active = b.dataset.tab === target;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", String(active));
+            });
+            Object.entries(dom.tabPanels).forEach(([key, panel]) => {
+              panel.classList.toggle("active", key === target);
+            });
+            if (target === "data") updateStatsUI();
+          });
+        });
+
+        // 記事ドロップダウン選択
+        dom.articleSelect.addEventListener("change", () => {
+          const found = getAllArticles().find((a) => a.id === dom.articleSelect.value);
+          if (found) setArticle(found);
+        });
+
+        // マイ記事削除
+        dom.deleteArticleBtn.addEventListener("click", () => {
+          if (!state.currentArticle || state.currentArticle.isPreset) return;
+          if (!confirm(`マイ記事「${state.currentArticle.title}」を削除しますか？`)) return;
+          state.customArticles = state.customArticles.filter((a) => a.id !== state.currentArticle.id);
+          persistCustomArticles();
+          setArticle(PRESET_ARTICLES[0]);
+          showToast("マイ記事を削除しました");
+        });
+
+        // 自由入力パネル開閉
+        dom.toggleCustomBtn.addEventListener("click", () => {
+          const open = dom.customInputWrap.classList.toggle("open");
+          dom.toggleCustomBtn.textContent = open ? "－ 自由入力を閉じる" : "＋ 自由入力を開く";
+        });
+
+        // 自由入力「セット」
+        dom.setCustomBtn.addEventListener("click", () => {
+          const body = dom.customBodyInput.value.trim();
+          if (!body) {
+            showToast("英文本文を入力してください");
+            return;
+          }
+          const title = dom.customTitleInput.value.trim() || "自由入力テキスト";
+          const summary = dom.customSummaryInput.value.trim();
+          setArticle({
+            id: "",
+            isPreset: false,
+            isTemp: true,
+            title,
+            summary,
+            body
+          });
+          dom.customInputWrap.classList.remove("open");
+          dom.toggleCustomBtn.textContent = "＋ 自由入力を開く";
+          showToast("英文をセットしました");
+        });
+
+        // 自由入力「マイ記事に保存してセット」
+        dom.saveAndSetCustomBtn.addEventListener("click", () => {
+          const body = dom.customBodyInput.value.trim();
+          if (!body) {
+            showToast("英文本文を入力してください");
+            return;
+          }
+          const newArticle = {
+            id: "custom-" + Date.now(),
+            isPreset: false,
+            title: dom.customTitleInput.value.trim() || `マイ記事 (${state.customArticles.length + 1})`,
+            summary: dom.customSummaryInput.value.trim(),
+            body
+          };
+          state.customArticles.push(newArticle);
+          persistCustomArticles();
+          setArticle(newArticle);
+          dom.customInputWrap.classList.remove("open");
+          dom.toggleCustomBtn.textContent = "＋ 自由入力を開く";
+          showToast("マイ記事に保存してセットしました");
+        });
+
+        dom.clearCustomBtn.addEventListener("click", () => {
+          dom.customTitleInput.value = "";
+          dom.customSummaryInput.value = "";
+          dom.customBodyInput.value = "";
+        });
+
+        // 読み上げコントロール
+        dom.playAllBtn.addEventListener("click", playContinuous);
+        dom.pauseBtn.addEventListener("click", pauseSpeech);
+        dom.stopBtn.addEventListener("click", stopSpeech);
+
+        dom.speedButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const rate = parseFloat(btn.dataset.rate);
+            state.speechRate = rate;
+            localStorage.setItem(STORAGE_KEYS.SPEECH_RATE, String(rate));
+            dom.speedButtons.forEach((b) => b.classList.toggle("active", parseFloat(b.dataset.rate) === rate));
+            if (state.playbackState === "playing") {
+              const resumeIdx = state.currentSentenceIndex;
+              state.playbackToken += 1;
+              const token = state.playbackToken;
+              if (synth) synth.cancel();
+              speakSentenceAt(resumeIdx, token);
+            }
+          });
+        });
+
+        dom.voiceSelect.addEventListener("change", () => {
+          state.selectedVoiceURI = dom.voiceSelect.value;
+          localStorage.setItem(STORAGE_KEYS.VOICE_URI, state.selectedVoiceURI);
+          if (state.playbackState === "playing") {
+            const resumeIdx = state.currentSentenceIndex;
+            state.playbackToken += 1;
+            const token = state.playbackToken;
+            if (synth) synth.cancel();
+            speakSentenceAt(resumeIdx, token);
+          }
+        });
+
+        // 辞書モーダル
+        dom.dictCloseBtn.addEventListener("click", closeDictionaryModal);
+        dom.dictModalBackdrop.addEventListener("click", (e) => {
+          if (e.target === dom.dictModalBackdrop) closeDictionaryModal();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && dom.dictModalBackdrop.classList.contains("open")) {
+            closeDictionaryModal();
+          }
+        });
+
+        dom.dictSpeakBtn.addEventListener("click", () => {
+          if (!state.activeDictEntry) return;
+          speakSingleWord(state.activeDictEntry.word, state.activeDictEntry.audioUrl);
+        });
+
+        // 音のつながり表示トグル
+        dom.togglePhoneticsBtn.addEventListener("click", () => {
+          state.showPhonetics = !state.showPhonetics;
+          localStorage.setItem(STORAGE_KEYS.SHOW_PHONETICS, String(state.showPhonetics));
+          updatePhoneticsUI();
+        });
+
+        // データ管理
+        dom.exportJsonBtn.addEventListener("click", exportBackupJson);
+        dom.importJsonBtn.addEventListener("click", () => {
+          dom.importFileInput.value = "";
+          dom.importFileInput.click();
+        });
+        dom.importFileInput.addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (file) importBackupJson(file);
+        });
+
+        // ページ離脱時に音声を止める
+        window.addEventListener("beforeunload", () => {
+          if (synth) synth.cancel();
+        });
+      }
+
+      function init() {
+        loadStorage();
+        // 保存された速度をUIに反映
+        dom.speedButtons.forEach((b) => {
+          b.classList.toggle("active", parseFloat(b.dataset.rate) === state.speechRate);
+        });
+        initVoices();
+        bindEvents();
+        setArticle(PRESET_ARTICLES[0]);
+        updateStatsUI();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

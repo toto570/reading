@@ -1004,8 +1004,11 @@
           <div class="voice-row">
             <span class="speed-label">音声</span>
             <select id="voiceSelect" aria-label="英語音声・アクセント選択">
-              <option value="">英語音声を読み込み中...</option>
+              <option value="">[自動] 標準英語 (en-US)</option>
             </select>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: -4px;">
+            ※ iPhoneで音が出ない場合は、本体側面の消音（マナー）スイッチをOFFにし、音声を「[自動] 標準英語」でお試しください。
           </div>
         </div>
       </div>
@@ -1244,6 +1247,7 @@
         playMode: "continuous", // 'continuous' | 'single' | 'loop'
         currentSentenceIndex: 0,
         playbackToken: 0,
+        activeUtterance: null,
         dictCache: new Map(),
         activeDictEntry: null,
         selectedWordEl: null
@@ -1693,7 +1697,7 @@
       }
 
       /* =========================================================
-       * 7. Web Speech API（iOS Safari対応 ＆ スムーズ連続再生）
+       * 7. Web Speech API（iOS Safari完全対応 ＆ スムーズ連続再生）
        * ========================================================= */
       const synth = window.speechSynthesis || null;
 
@@ -1737,7 +1741,6 @@
             return { voice: v, score };
           });
           scored.sort((a, b) => b.score - a.score || a.voice.name.localeCompare(b.voice.name));
-          // 同名（Enhancedと通常など）の重複を減らしつつ上位を取得
           const picked = [];
           const seenBase = new Set();
           for (const item of scored) {
@@ -1751,9 +1754,9 @@
         };
 
         let selectedVoices = [
-          ...pickBest(/^en-US$/i, [/Samantha/i, /Google US English/i, /Aria/i, /Jenny/i, /Ava/i, /Alex/i, /Guy/i, /David/i, /Zira/i], 3),
-          ...pickBest(/^en-GB$/i, [/Daniel/i, /Google UK English Female/i, /Google UK English Male/i, /Sonia/i, /Ryan/i, /Martha/i, /Serena/i, /George/i, /Hazel/i], 2),
-          ...pickBest(/^en-AU$/i, [/Karen/i, /Natasha/i, /Catherine/i, /Gordon/i], 1)
+          ...pickBest(/^en-US$/i, [/Ava/i, /Zoe/i, /Samantha/i, /Google US English/i, /Aria/i, /Jenny/i, /Alex/i, /Guy/i, /David/i, /Zira/i], 3),
+          ...pickBest(/^en-GB$/i, [/Daniel/i, /Jamie/i, /Stephanie/i, /Google UK English Female/i, /Google UK English Male/i, /Sonia/i, /Ryan/i, /Martha/i], 2),
+          ...pickBest(/^en-AU$/i, [/Karen/i, /Natasha/i, /Catherine/i], 1)
         ];
 
         if (selectedVoices.length === 0) {
@@ -1763,10 +1766,11 @@
         state.voices = selectedVoices;
         dom.voiceSelect.innerHTML = "";
 
-        if (selectedVoices.length === 0) {
-          dom.voiceSelect.innerHTML = `<option value="">デフォルト英語音声 (en-US)</option>`;
-          return;
-        }
+        // iOS Safariで最も安定して鳴る「自動（lang指定のみ）」を先頭に用意
+        const autoOpt = document.createElement("option");
+        autoOpt.value = "";
+        autoOpt.textContent = "[自動] 標準英語 (en-US / 安定)";
+        dom.voiceSelect.appendChild(autoOpt);
 
         selectedVoices.forEach((voice) => {
           const opt = document.createElement("option");
@@ -1776,19 +1780,25 @@
         });
 
         const matched = selectedVoices.find((v) => v.voiceURI === state.selectedVoiceURI);
-        if (matched) {
+        if (state.selectedVoiceURI && matched) {
           dom.voiceSelect.value = matched.voiceURI;
         } else {
-          state.selectedVoiceURI = selectedVoices[0].voiceURI;
-          dom.voiceSelect.value = selectedVoices[0].voiceURI;
+          // 既定は自動（またはPCのNatural音声があればそちら）
+          const naturalVoice = selectedVoices.find((v) => /Natural|Google/i.test(v.name));
+          if (naturalVoice && !/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+            state.selectedVoiceURI = naturalVoice.voiceURI;
+            dom.voiceSelect.value = naturalVoice.voiceURI;
+          } else {
+            state.selectedVoiceURI = "";
+            dom.voiceSelect.value = "";
+          }
         }
       }
 
-function initVoices() {
+      function initVoices() {
         loadVoices();
         if (synth) {
           synth.onvoiceschanged = loadVoices;
-          // iOS Safari 非同期読み込み対策のフォールバックリトライ
           [150, 500, 1200, 2500].forEach((ms) => {
             setTimeout(() => {
               if (state.voices.length === 0) loadVoices();
@@ -1798,7 +1808,10 @@ function initVoices() {
       }
 
       function getSelectedVoice() {
-        return state.voices.find((v) => v.voiceURI === state.selectedVoiceURI) || null;
+        if (!state.selectedVoiceURI || !synth) return null;
+        // iOS Safari対策: 発話直前に最新リストからオブジェクトを再取得
+        const fresh = (synth.getVoices() || []).find((v) => v.voiceURI === state.selectedVoiceURI);
+        return fresh || state.voices.find((v) => v.voiceURI === state.selectedVoiceURI) || null;
       }
 
       function updateSpeechControlsUI() {
@@ -1810,12 +1823,18 @@ function initVoices() {
         dom.pauseBtn.disabled = !playing;
         dom.stopBtn.disabled = state.playbackState === "idle";
 
-        dom.sentenceList.querySelectorAll(".sentence-loop-btn").forEach((b, i) => b.classList.toggle("looping", playing && state.playMode === "loop" && i === state.currentSentenceIndex));
-        dom.speechStatusBadge.textContent = playing && state.playMode === "loop" ? `リピート中 (第${state.currentSentenceIndex + 1}文)` : playing
-          ? `再生中 (${state.currentSentenceIndex + 1}/${state.sentences.length})`
-          : paused
-            ? `一時停止 (${state.currentSentenceIndex + 1}/${state.sentences.length})`
-            : "待機中";
+        dom.sentenceList.querySelectorAll(".sentence-loop-btn").forEach((b, i) => {
+          b.classList.toggle("looping", playing && state.playMode === "loop" && i === state.currentSentenceIndex);
+        });
+
+        dom.speechStatusBadge.textContent =
+          playing && state.playMode === "loop"
+            ? `リピート中 (第${state.currentSentenceIndex + 1}文)`
+            : playing
+              ? `再生中 (${state.currentSentenceIndex + 1}/${state.sentences.length})`
+              : paused
+                ? `一時停止 (${state.currentSentenceIndex + 1}/${state.sentences.length})`
+                : "待機中";
       }
 
       function highlightSentence(index) {
@@ -1839,7 +1858,22 @@ function initVoices() {
         });
       }
 
-      function speakSentenceAt(index, token) {
+      function createUtterance(text, useFallbackLangOnly) {
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = useFallbackLangOnly ? null : getSelectedVoice();
+        if (voice) {
+          utter.voice = voice;
+          utter.lang = voice.lang || "en-US";
+        } else {
+          utter.lang = "en-US";
+        }
+        utter.rate = state.speechRate;
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+        return utter;
+      }
+
+      function speakSentenceAt(index, token, useFallbackLangOnly = false) {
         if (!synth) {
           showToast("このブラウザは音声読み上げに対応していません");
           return;
@@ -1855,29 +1889,21 @@ function initVoices() {
         highlightSentence(index);
         updateSpeechControlsUI();
 
-        const utter = new SpeechSynthesisUtterance(state.sentences[index]);
-        const voice = getSelectedVoice();
-        if (voice) {
-          utter.voice = voice;
-          utter.lang = voice.lang;
-        } else {
-          utter.lang = "en-US";
-        }
-        utter.rate = state.speechRate;
-        utter.pitch = 1.0;
+        const utter = createUtterance(state.sentences[index], useFallbackLangOnly);
+        // iOS SafariのGCによる途中停止を防ぐため参照を保持
+        state.activeUtterance = utter;
 
         utter.onend = () => {
           if (token !== state.playbackToken) return;
           if (state.playMode === "loop" && state.playbackState === "playing") {
             setTimeout(() => {
               if (token === state.playbackToken && state.playbackState === "playing") {
-                speakSentenceAt(index, token);
+                speakSentenceAt(index, token, useFallbackLangOnly);
               }
             }, 350);
           } else if (state.playMode === "continuous" && state.playbackState === "playing") {
             if (index + 1 < state.sentences.length) {
-              // ポーズを入れずに即座に次の文を再生
-              speakSentenceAt(index + 1, token);
+              speakSentenceAt(index + 1, token, useFallbackLangOnly);
             } else {
               stopSpeech();
             }
@@ -1889,10 +1915,32 @@ function initVoices() {
         utter.onerror = (e) => {
           if (token !== state.playbackToken) return;
           if (e.error === "canceled" || e.error === "interrupted") return;
+          // 選択した音声でエラーが出た場合、自動的に標準en-USへフォールバックして再試行
+          if (!useFallbackLangOnly && state.selectedVoiceURI) {
+            speakSentenceAt(index, token, true);
+            return;
+          }
+          showToast("音声再生エラー: iPhoneの消音スイッチや音量をご確認ください");
           stopSpeech();
         };
 
+        // iOS Safariで paused 状態が残留している場合の解除
+        if (synth.paused) {
+          try { synth.resume(); } catch {}
+        }
         synth.speak(utter);
+      }
+
+      function safeStartSpeech(startFn) {
+        if (!synth) return;
+        if (state.voices.length === 0) loadVoices();
+        // iOS Safari対策: 再生中でない時は cancel() を呼ばず、クリックイベント内で即座に speak() を実行する
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+          setTimeout(startFn, 60);
+        } else {
+          startFn();
+        }
       }
 
       function playContinuous() {
@@ -1901,8 +1949,7 @@ function initVoices() {
         state.playMode = "continuous";
         state.playbackToken += 1;
         const token = state.playbackToken;
-        synth.cancel();
-        speakSentenceAt(startIdx, token);
+        safeStartSpeech(() => speakSentenceAt(startIdx, token));
       }
 
       function playSingleSentence(index, loop = false) {
@@ -1910,15 +1957,14 @@ function initVoices() {
         state.playMode = loop ? "loop" : "single";
         state.playbackToken += 1;
         const token = state.playbackToken;
-        synth.cancel();
-        speakSentenceAt(index, token);
+        safeStartSpeech(() => speakSentenceAt(index, token));
       }
 
       function pauseSpeech() {
         if (!synth || state.playbackState !== "playing") return;
-        // iOS Safariで pause()/resume() が無音になる不具合を避けるため、現在文インデックスを保持して cancel し、再開時に確実に再発話する
         state.playbackToken += 1;
         state.playbackState = "paused";
+        state.activeUtterance = null;
         synth.cancel();
         updateSpeechControlsUI();
       }
@@ -1927,7 +1973,10 @@ function initVoices() {
         state.playbackToken += 1;
         state.playbackState = "idle";
         state.currentSentenceIndex = 0;
-        if (synth) synth.cancel();
+        state.activeUtterance = null;
+        if (synth && (synth.speaking || synth.pending)) {
+          synth.cancel();
+        }
         clearSentenceHighlight();
         updateSpeechControlsUI();
       }
@@ -1947,22 +1996,24 @@ function initVoices() {
 
       function speakWordWithTTS(word) {
         if (!synth || !word) return;
-        // 記事再生中なら一度止める
         if (state.playbackState === "playing") {
           pauseSpeech();
         }
-        synth.cancel();
-        const utter = new SpeechSynthesisUtterance(word);
-        const voice = getSelectedVoice();
-        if (voice) {
-          utter.voice = voice;
-          utter.lang = voice.lang;
+        const run = () => {
+          const utter = createUtterance(word, false);
+          utter.rate = Math.min(1.0, state.speechRate);
+          state.activeUtterance = utter;
+          synth.speak(utter);
+        };
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+          setTimeout(run, 60);
         } else {
-          utter.lang = "en-US";
+          run();
         }
-        utter.rate = Math.min(1.0, state.speechRate);
-        synth.speak(utter);
       }
+
+
 
       /* =========================================================
        * 8. 辞書API 2種並列連携（Free Dictionary + MyMemory）
